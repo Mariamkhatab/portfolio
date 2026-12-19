@@ -83,51 +83,30 @@ function leaf(n,side){
  return el
 }
 
-let audio,noise,enabled=true,sources=new Set();
+let enabled=true,blocked=false;
+const paper=new Audio(window.paperClip||'paper.wav');
+paper.preload='auto';
 try{enabled=localStorage.getItem('pageSound')!=='off'}catch{}
 function soundUI(){
- $('sound').setAttribute('aria-pressed',enabled);
- $('sound').title=enabled?'Mute page sounds':'Enable page sounds'
+ const button=$('sound');
+ button.setAttribute('aria-pressed',enabled&&!blocked);
+ button.title=blocked?'Retry page sound':enabled?'Mute page sounds':'Enable page sounds';
+ button.setAttribute('aria-label',button.title)
 }
 soundUI();
-function unlock(){
+function rustle(duration=.72){
  if(!enabled)return;
- try{
-  audio??=new (window.AudioContext||window.webkitAudioContext)();
-  if(audio.state!=='running')audio.resume().catch(()=>{});
- }catch{}
+ paper.playbackRate=clamp(.68/duration,.91,1.25);
+ paper.currentTime=0;
+ paper.play().then(()=>{blocked=false;soundUI()}).catch(err=>{
+  if(err.name!=='AbortError'&&enabled){blocked=true;soundUI()}
+ })
 }
 $('sound').onclick=()=>{
- enabled=!enabled;soundUI();
- if(enabled)unlock();else for(const src of sources)src.stop();
+ enabled=blocked||!enabled;blocked=false;soundUI();
+ if(enabled)rustle();else paper.pause();
  try{localStorage.setItem('pageSound',enabled?'on':'off')}catch{}
 };
-document.addEventListener('pointerdown',unlock,{passive:true});
-document.addEventListener('keydown',unlock);
-function rustle(duration=.72){
- if(!enabled)return;unlock();if(!audio)return;
- // A short fingertip scrape, fluttering sheet and soft landing.
- if(!noise){
-  noise=audio.createBuffer(1,audio.sampleRate,audio.sampleRate);
-  const data=noise.getChannelData(0);
-  for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
- }
- const t=audio.currentTime,rate=.94+Math.random()*.12;
- function layer(offset,length,lo,hi,volume){
-  const src=audio.createBufferSource(),filter=audio.createBiquadFilter(),gain=audio.createGain();
-  const at=t+offset*duration,d=length*duration;
-  src.buffer=noise;filter.type='bandpass';filter.Q.value=.84;
-  filter.frequency.setValueAtTime(lo*rate,at);filter.frequency.exponentialRampToValueAtTime(hi*rate,at+d);
-  gain.gain.setValueAtTime(0,at);
-  for(const [f,v] of [[.1,.5],[.26,1],[.4,.56],[.52,.75],[.72,.32],[1,0]])
-   gain.gain.linearRampToValueAtTime(v*volume,at+f*d);
-  src.connect(filter).connect(gain).connect(audio.destination);
-  sources.add(src);src.onended=()=>{sources.delete(src);gain.disconnect()};
-  src.start(at,Math.random()*.2,d)
- }
- layer(0,.24,5100,2200,.065);layer(.09,.75,3200,620,.16);
- layer(.24,.56,750,240,.21);layer(.78,.19,1700,350,.13);layer(.83,.15,380,125,.27)
-}
 function go(n,animate=true,drag=null){
  finishTurn();
  $('spread').setAttribute('aria-pressed',spread);
