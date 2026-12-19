@@ -35,6 +35,10 @@ h2{font:normal 23px Georgia;margin:0}#grid{display:grid;grid-template-columns:re
 #grid img{width:100%;aspect-ratio:1.414;object-fit:contain}#grid [aria-current]{outline:2px solid #ddc39f}
 @media(max-height:560px),(max-width:560px){footer{gap:1px;padding:0}#section,button span{display:none}#grid{grid-template-columns:repeat(auto-fill,minmax(135px,1fr))}#prev,#next{height:42px;min-width:32px;padding:3px}#counter{font-size:13px}}
 [hidden]{display:none!important}
+
+#sound[aria-pressed=true]{background:transparent}
+#sound[aria-pressed=true] .off,#sound[aria-pressed=false] .on{display:none}
+main.grabbing,main.grabbing *{cursor:grabbing!important}
 </style></head><body>
 <div id="app"><main aria-label="Architecture portfolio"><div id="book"></div>
 <button id="prev" aria-label="Previous page" title="Previous page"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
@@ -44,6 +48,7 @@ h2{font:normal 23px Georgia;margin:0}#grid{display:grid;grid-template-columns:re
 <div id="section"></div><input type="range" id="range" min="1" max="38" value="1" aria-label="Go to page">
 <output id="counter" aria-live="polite"></output>
 <button id="spread" title="Two-page view" aria-label="Two-page view" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M2 4h20v16H2zM12 4v16"/></svg></button>
+<button id="sound" aria-label="Page sounds" aria-pressed="true" title="Mute page sounds"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="on" d="M16 8Q20 12 16 16M19 5Q26 12 19 19"/><path class="off" d="M16 9L22 15M22 9L16 15"/></svg></button>
 <button id="zoom" title="Zoom" aria-label="Zoom" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6M7 10h6M10 7v6"/></svg></button>
 <button id="full" title="Fullscreen" aria-label="Fullscreen"><svg viewBox="0 0 24 24"><path d="M3 9V3h6M15 3h6v6M21 15v6h-6M9 21H3v-6"/></svg></button>
 </footer>
