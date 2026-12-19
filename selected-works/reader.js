@@ -84,7 +84,7 @@ function leaf(n,side){
 }
 
 let enabled=true,blocked=false;
-const paper=new Audio(window.paperClip||'paper.wav?v=soft3');
+const paper=new Audio(window.paperClip||'paper.wav?v=flip4');
 paper.preload='auto';
 try{enabled=localStorage.getItem('pageSound')!=='off'}catch{}
 function soundUI(){
@@ -96,7 +96,7 @@ function soundUI(){
 soundUI();
 function rustle(duration=.72){
  if(!enabled)return;
- paper.playbackRate=clamp(.68/duration,.94,1.06);
+ paper.playbackRate=clamp(.95/duration,1.1,1.22);
  paper.currentTime=0;
  paper.play().then(()=>{blocked=false;soundUI()}).catch(err=>{
   if(err.name!=='AbortError'&&enabled){blocked=true;soundUI()}
